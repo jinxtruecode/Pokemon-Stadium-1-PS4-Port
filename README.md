@@ -1,10 +1,70 @@
 # Pokémon Stadium Recomp — PlayStation 4 Port
 
-A port of **Pokémon Stadium** (Nintendo 64, US v1.0) to **PlayStation 4** (Orbis OS): the original game statically recompiled to native code (based on [Pokémon Stadium Recomp](https://github.com/mstan/PokemonStadiumRecomp)), with its own PS4 platform layer (Vulkan, audio, input, saves, and software-emulated Transfer Pak).
+A port of **Pokémon Stadium** (Nintendo 64, US v1.0) to **PlayStation 4** (Orbis OS), built by **statically recompiling** the original game into native C code — this is *not* an emulator (there is no CPU interpreter/JIT at runtime; the game's MIPS code was translated ahead of time and compiled like a regular PS4 homebrew).
 
-This README is **only the step-by-step PKG build guide**, from scratch (clean install) to generating the local `.pkg`. No step sends anything to a console.
+> **The game ROM is not included.** You need your own legal copy of *Pokémon Stadium (US v1.0)* to build/run this project, and your own `.gb`/`.gbc` dumps for the GB Tower.
 
-> The game ROM does **not** ship with this repository: you need your own legal copy of *Pokémon Stadium (US v1.0)*.
+---
+
+## What is this project?
+
+*Pokémon Stadium* (2000, Nintendo 64) lets you battle with registered/rental Pokémon, play the Poké/Prime Cups, the Kids Club mini-games, and — via the Transfer Pak — plug in a real Game Boy cartridge to play its game on the TV (GB Tower) and battle with the Pokémon from your save.
+
+This repository takes the community's static recompilation of that game and makes it run natively on a PlayStation 4:
+
+- the recompiled game code plus a PS4 platform layer (Orbis entry point, Vulkan rendering via RADV, audio, 1–4 player pads, saves);
+- a software-emulated **Transfer Pak**: load a `.gb`/`.gbc` dump (+ `.sav`) per port and play it in the GB Tower — Red and Yellow both boot past the Nintendo logo into the actual game;
+- an on-console **OSD menu (L3+R3)** for input remapping per player, graphics options, Transfer Pak/cart selection and GB audio — settings persist between sessions;
+- persistent FlashRAM saves (atomic commit + recovery, verified on hardware);
+- durable on-console diagnostics (`/data/psr_osd.log`, `/data/psr_save.log`) used to chase down console-only bugs (e.g. the GB Tower boot gate fix described below).
+
+### How it works (the pipeline, in 60 seconds)
+
+1. **[pret/pokestadium](https://github.com/pret/pokestadium)** provides a matching disassembly of the US v1.0 ROM (assembly, symbols, data layout).
+2. **[N64Recomp](https://github.com/N64Recomp/N64Recomp)** translates that MIPS assembly into C (`generated/` in this repo — already committed, no regeneration needed for a normal build).
+3. **[N64ModernRuntime](https://github.com/mstan/N64ModernRuntime)** replaces the N64 operating system at runtime: *ultramodern* (threads, message queues, timers, audio/input HLE) and *librecomp* (overlay/fragment loading, HLE libraries, and the Transfer Pak cartridge model — MBC1/3/5 banking, SRAM, open-bus behavior).
+4. **[RT64](https://github.com/rt64/rt64)** renders the game (Vulkan; shaders compiled with DXC/SPIR-V at build time).
+5. **This repo's PS4 layer** (`ps4_game/`, `extras.c`, `game.toml` hooks) adapts all of the above to Orbis: RADV Vulkan + VideoOut, pads, OSD, settings, save persistence, and the GB Tower boot fixes (checksum-verified ROM copy against the game's bank table, mapper init gate, SRAM load/save sync).
+
+## Status
+
+| Component | Status |
+|---|---|
+| Boot on PS4 | ✅ Working |
+| Graphics (Vulkan/Orbis) | ✅ Working |
+| Audio | ⚠️ Partial (crackle possible) |
+| Game saves (FlashRAM) | ✅ Persistence verified on console |
+| GB Tower — play **Red** | ✅ Tested on console (logo → game) |
+| GB Tower — play **Yellow** | ✅ Tested on console (logo → game) |
+| Transfer Pak (cartridge load/verify) | ✅ Working |
+| GB Lab (transfer) | ⚠️ Not yet validated end-to-end |
+| Battles / Cups (Round 1 & 2) | ⚠️ Worked in earlier sessions; full validation pending |
+| Kids Club (mini-games) | ⚠️ Not tested |
+| Mystery Gift | ⚠️ Not tested |
+| Performance | 🔄 Target: stable 30 FPS (see `docs/PS4_FPS_INVESTIGATION_LOG.md`) |
+
+---
+
+## Credits and inspirations
+
+This project stands on the shoulders of the recompilation/decompilation community. Every layer below is someone else's work — this repo's contribution is the PS4 adaptation on top:
+
+| Project | What it provides | Upstream |
+|---|---|---|
+| **Pokémon Stadium — pret disassembly** | Matching MIPS disassembly (asm, symbols, data) of Pokémon Stadium US v1.0 that everything else is built from | [pret/pokestadium](https://github.com/pret/pokestadium) |
+| **Pokémon Stadium Recomp** | The original project that recompiles the game with N64Recomp and runs it with N64ModernRuntime/RT64 on desktop; this PS4 port is based on it | [mstan/PokemonStadiumRecomp](https://github.com/mstan/PokemonStadiumRecomp) |
+| **N64Recomp** | Static recompiler: Nintendo 64 MIPS → C | [N64Recomp/N64Recomp](https://github.com/N64Recomp/N64Recomp) — PS4 fixes in this account's fork |
+| **N64ModernRuntime** | Runtime replacing the N64 OS: *ultramodern* (OS/HLE) + *librecomp* (overlays, HLE libs, Transfer Pak cart model) | [mstan/N64ModernRuntime](https://github.com/mstan/N64ModernRuntime) — PS4 fixes in this account's fork |
+| **RT64** | Vulkan rendering engine for recompiled N64 games (shaders via DXC/SPIR-V) | [rt64/rt64](https://github.com/rt64/rt64) — Orbis/Vulkan window + fixes in this account's fork |
+| **recomp-ui** | Launcher UI libraries (desktop side) | `mstan/recomp-ui` (submodule) |
+| **OpenOrbis PS4 Toolchain / orbis-sdk-v1** | Open PS4 homebrew SDK, packaging tools (`PkgTool.Core`, `create-fself`, `create-gp4`), RADV (Mesa Vulkan) build, and the `orbis-compat` layer | [OpenOrbis/OpenOrbis-PS4-Toolchain](https://github.com/OpenOrbis/OpenOrbis-PS4-Toolchain) · [orbis-ports/orbis-porting-kit](https://github.com/orbis-ports/orbis-porting-kit) |
+| **ares** | Accuracy-reference emulator used upstream for divergence testing | [ares-emu.net](https://ares-emu.net/) |
+
+Original game © Nintendo / Creatures Inc. / GAME FREAK inc. No original game assets are included or redistributed.
+
+### A note on the forks
+
+Three dependencies are consumed as **forks under this account** (`jinxtruecode/N64ModernRuntime`, `jinxtruecode/rt64`, `jinxtruecode/N64Recomp`) because they carry the PS4/Orbis patches this build needs (platform layer, Vulkan window, host-tool selection). The other two submodules point straight at their public upstreams (`pret/pokestadium`, `mstan/recomp-ui`). If you clone this repo, `git submodule update --init --recursive` fetches exactly what the build expects.
 
 ---
 
@@ -25,7 +85,7 @@ This README is **only the step-by-step PKG build guide**, from scratch (clean in
 
   The steps below reference the bundle as `$HOME/orbis-sdk-v1` — adjust if yours lives elsewhere.
 - **OpenOrbis PS4 Toolchain v0.5.4** (for `PkgTool.Core` and `create-gp4`), expected by default at `$HOME/.local/opt/openorbis-ps4-toolchain-v0.5.4`.
-- **OpenSSL 1.1 libraries** for `PkgTool.Core`, expected by default at `$HOME/.cache/orbis-ports/openssl11` (the packaging script adds this to `LD_LIBRARY_PATH`).
+- **OpenSSL 1.1 libraries** for `PkgTool.Core`, expected by default at `$HOME/.cache/orbis-ports/openssl11` (the packaging script adds this to `LD_LIBRARY_PATH`). *(Windows native: not needed — see below.)*
 - **`baserom.z64`** — your copy of *Pokémon Stadium (US v1.0)*, 33,554,432 bytes, MD5 `ed1378bc12115f71209a77844965ba50`. (Rev A/v1.1 does **not** work.)
 
 > Tip: if any of those paths live elsewhere on your machine, don't edit the scripts — they accept the `OO_PS4_TOOLCHAIN`, `ORBIS_COMPAT_DIR`, `ORBIS_TOOLCHAIN`, `ORBIS_OPENSSL11` and `PSR_EBOOT` variables (step 5).
@@ -140,18 +200,23 @@ The `create-fself` used by CMake is selected per host (`bin/windows/create-fself
 | Unexpected MD5 | Wrong ROM revision (v1.1/Rev A is not supported). |
 | Link failure mentioning symbols/AVX | Wrong toolchain: **always** use `ps4_test/ps4-rt64-toolchain.cmake` (includes `-march=btver2 -mno-avx`). |
 
-## Minimal build-relevant layout
+## Repository layout
 
 ```
 ps4_game/                     # PS4 app (CMakeLists drives RT64 + N64ModernRuntime)
 ps4_test/ps4-rt64-toolchain.cmake   # CMake toolchain (Orbis/Jaguar)
 generated/                    # Recompiled game (versioned — no need to regenerate)
-lib/N64ModernRuntime/         # ultramodern + librecomp (submodule)
-lib/rt64/                     # Vulkan renderer (submodule)
-_build_pkg_profiling.sh       # Package: eboot + ROM → output/PokeStadium_FPSFix.pkg
-game.toml                     # Recompiler config (only to regenerate generated/)
+lib/N64ModernRuntime/         # ultramodern + librecomp (submodule, this account's fork)
+lib/rt64/                     # Vulkan renderer (submodule, this account's fork)
+n64recomp/                    # Static recompiler engine (submodule, this account's fork)
+disasm/                       # pret/pokestadium disassembly (submodule, upstream)
+extras.c                      # GB-core diagnostics hooks (durable logs in /data/psr_osd.log)
+game.toml                     # Recompiler config + hook declarations
+_build_pkg_profiling.sh       # Linux/WSL packaging: eboot + ROM → output/PokeStadium_FPSFix.pkg
+_build_pkg_windows.ps1        # Windows-native packaging (same output)
+docs/                         # Investigation logs and audits (FPS, graphics, input...)
 ```
 
-## License and credits
+## License
 
-GPL-3.0 (see [`COPYING`](COPYING)); components keep their own licenses — N64ModernRuntime (GPL-3.0), N64Recomp and rt64 (MIT). Based on [pret/pokestadium](https://github.com/pret/pokestadium) and the upstream Pokémon Stadium recompilation project. Original game assets are not included/redistributed.
+GPL-3.0 (see [`COPYING`](COPYING)); components keep their own licenses — N64ModernRuntime (GPL-3.0), N64Recomp and rt64 (MIT). Original game assets are not included/redistributed; Pokémon Stadium © Nintendo / Creatures Inc. / GAME FREAK inc.
