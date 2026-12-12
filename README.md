@@ -4,6 +4,8 @@ A port of **Pokémon Stadium** (Nintendo 64, US v1.0) to **PlayStation 4** (Orbi
 
 > **The game ROM is not included.** You need your own legal copy of *Pokémon Stadium (US v1.0)* to build/run this project, and your own `.gb`/`.gbc` dumps for the GB Tower.
 
+> ⚠️ **Heads up:** this project was vibe-coded — expect rough edges, experimental hacks, and plenty of trial and error along the way.
+
 ---
 
 ## What is this project?
