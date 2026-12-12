@@ -1,4 +1,4 @@
-# Pokémon Stadium 1 PS4 Recomp
+# Pokémon Stadium 1 PS4 Port
 
 A port of **Pokémon Stadium** (Nintendo 64, US v1.0) to **PlayStation 4** (Orbis OS), built by **statically recompiling** the original game into native C code — this is *not* an emulator (there is no CPU interpreter/JIT at runtime; the game's MIPS code was translated ahead of time and compiled like a regular PS4 homebrew).
 
@@ -112,8 +112,8 @@ Typical times on a modern 8-core machine with SSD and broadband (your mileage wi
 ### 1. Clone the repository with submodules (~5-15 min, mostly the recursive submodule downloads)
 
 ```bash
-git clone https://github.com/jinxtruecode/Pokemon-Stadium-1-PS4-Recomp.git
-cd PokemonStadiumRecomp
+git clone https://github.com/jinxtruecode/Pokemon-Stadium-1-PS4-Port.git
+cd Pokemon-Stadium-1-PS4-Port
 git submodule update --init --recursive
 ```
 
