@@ -15,13 +15,13 @@ export DOTNET_ROLL_FORWARD=Major
 # não quebrar o fluxo existente). Em um clone limpo, exporte ORBIS_TOOLCHAIN,
 # ORBIS_OPENSSL11 e PSR_EBOOT antes de rodar.
 REPO="${PSR_REPO:-$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)}"
-TC="${ORBIS_TOOLCHAIN:-~/.local/opt/openorbis-ps4-toolchain-v0.5.4}"
-OPENSSL11="${ORBIS_OPENSSL11:-~/.cache/orbis-ports/openssl11}"
+TC="${ORBIS_TOOLCHAIN:-$HOME/.local/opt/openorbis-ps4-toolchain-v0.5.4}"
+OPENSSL11="${ORBIS_OPENSSL11:-$HOME/.cache/orbis-ports/openssl11}"
 export LD_LIBRARY_PATH="$OPENSSL11/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 
 STAGE=/tmp/pkgbuild-prof/PS4_PKG
 OUT=/tmp/pkgbuild-prof/pkg-output
-EBOOT="${PSR_EBOOT:-~/stadiumPS4/ps4-game-build/eboot.bin}"
+EBOOT="${PSR_EBOOT:-$HOME/stadiumPS4/ps4-game-build/eboot.bin}"
 PKG_TOOL="$TC/bin/linux/PkgTool.Core"
 
 if [ ! -x "$PKG_TOOL" ]; then
@@ -91,6 +91,7 @@ echo "--- PKG build ---"
 echo "--- Validate ---"
 "$PKG_TOOL" pkg_validate --verbose "$OUT/$CONTENT_ID.pkg" | tail -3
 
+mkdir -p "$REPO/output"
 cp "$OUT/$CONTENT_ID.pkg" "$REPO/output/PokeStadium_FPSFix.pkg"
 echo "=== PKG com profiling copiado para output/PokeStadium_FPSFix.pkg ==="
 ls -la "$REPO/output/PokeStadium_FPSFix.pkg"
