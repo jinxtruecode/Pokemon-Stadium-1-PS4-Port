@@ -70,7 +70,7 @@ Three dependencies are consumed as **forks under this account** (`jinxtruecode/N
 
 ## What you need before starting
 
-- **Linux/WSL2 with Ubuntu** or **native Windows (no WSL)** — the PKG build flow runs on both; on Windows use PowerShell with the toolchain's `bin/windows` binaries (see [Windows native](#windows-native-without-wsl) below). The paths in the steps below use `$HOME` on Linux and `$env:USERPROFILE` on Windows, for the same directory layout.
+- **Linux/WSL2 with Ubuntu** or **native Windows** — the PKG build flow runs on both; on Windows use PowerShell with the toolchain's `bin/windows` binaries (see [Windows native](#windows-native) below). Having WSL2 installed on the same machine is fine — the native Windows build simply does not use it. The paths in the steps below use `$HOME` on Linux and `$env:USERPROFILE` on Windows, for the same directory layout.
 - **Git, CMake ≥ 3.20 and Ninja.**
 - **Orbis SDK bundle (`orbis-sdk-v1`)** with the layout the build expects:
 
@@ -171,9 +171,9 @@ Done: the PKG is generated locally in `output/`. (This guide ends here — sendi
 
 ---
 
-### Windows native (without WSL)
+### Windows native
 
-Extra prerequisites on Windows: LLVM (`clang`/`lld`), CMake, Ninja, and the .NET runtime (`PkgTool.Core` targets .NET Core 3.0; the script below uses `DOTNET_ROLL_FORWARD=LatestMajor`). Without Visual Studio, RT64's `file_to_c` host tool needs a real `g++` (MinGW-w64) on the `PATH` or via `-DRT64_HOST_CXX=<path-to-g++.exe>` at configure time — LLVM's clang in MSVC mode doesn't find the STL on this setup. Paths with spaces (e.g. in usernames) are handled by the toolchain files' quoting. Enable long paths (*LongPathsEnabled*) — the repository has files at long paths.
+On Windows, build natively in PowerShell (this works whether or not WSL2 is installed; these steps do not use WSL). Extra prerequisites: LLVM (`clang`/`lld`), CMake, Ninja, and the .NET runtime (`PkgTool.Core` targets .NET Core 3.0; the script below uses `DOTNET_ROLL_FORWARD=LatestMajor`). Without Visual Studio, RT64's `file_to_c` host tool needs a real `g++` (MinGW-w64) on the `PATH` or via `-DRT64_HOST_CXX=<path-to-g++.exe>` at configure time — LLVM's clang in MSVC mode doesn't find the STL on this setup. Paths with spaces (e.g. in usernames) are handled by the toolchain files' quoting. Enable long paths (*LongPathsEnabled*) — the repository has files at long paths.
 
 ```powershell
 # PowerShell, at the repo root (adjust the SDK bundle paths if needed)
