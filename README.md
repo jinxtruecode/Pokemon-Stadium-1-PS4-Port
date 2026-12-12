@@ -1,4 +1,4 @@
-# Pokémon Stadium Recomp — PlayStation 4 Port
+# Pokémon Stadium 1 PS4 Recomp
 
 A port of **Pokémon Stadium** (Nintendo 64, US v1.0) to **PlayStation 4** (Orbis OS), built by **statically recompiling** the original game into native C code — this is *not* an emulator (there is no CPU interpreter/JIT at runtime; the game's MIPS code was translated ahead of time and compiled like a regular PS4 homebrew).
 
@@ -60,8 +60,6 @@ This project stands on the shoulders of the recompilation/decompilation communit
 | **OpenOrbis PS4 Toolchain / orbis-sdk-v1** | Open PS4 homebrew SDK, packaging tools (`PkgTool.Core`, `create-fself`, `create-gp4`), RADV (Mesa Vulkan) build, and the `orbis-compat` layer | [OpenOrbis/OpenOrbis-PS4-Toolchain](https://github.com/OpenOrbis/OpenOrbis-PS4-Toolchain) · [orbis-ports/orbis-porting-kit](https://github.com/orbis-ports/orbis-porting-kit) |
 | **ares** | Accuracy-reference emulator used upstream for divergence testing | [ares-emu.net](https://ares-emu.net/) |
 
-Original game © Nintendo / Creatures Inc. / GAME FREAK inc. No original game assets are included or redistributed.
-
 ### A note on the forks
 
 Three dependencies are consumed as **forks under this account** (`jinxtruecode/N64ModernRuntime`, `jinxtruecode/rt64`, `jinxtruecode/N64Recomp`) because they carry the PS4/Orbis patches this build needs (platform layer, Vulkan window, host-tool selection). The other two submodules point straight at their public upstreams (`pret/pokestadium`, `mstan/recomp-ui`). If you clone this repo, `git submodule update --init --recursive` fetches exactly what the build expects.
@@ -97,7 +95,7 @@ Three dependencies are consumed as **forks under this account** (`jinxtruecode/N
 ### 1. Clone the repository with submodules
 
 ```bash
-git clone https://github.com/jinxtruecode/PokemonStadiumRecomp.git
+git clone https://github.com/jinxtruecode/Pokemon-Stadium-1-PS4-Recomp.git
 cd PokemonStadiumRecomp
 git submodule update --init --recursive
 ```
