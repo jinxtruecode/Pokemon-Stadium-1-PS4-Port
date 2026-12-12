@@ -1,0 +1,18 @@
+# A/B FPS — render 3x (960x720) em vez de 6x/downsample2 (1920x1440)
+PSR_RT64_MSAA=None
+PSR_RT64_RES_MULT=3
+PSR_RT64_DOWNSAMPLE=1
+# Desliga o ring de diagnostico TMEM (FNV-1a byte a byte por load).
+RT64_TMEM_RING_DISABLE=1
+# RDRAM em WB_ONION (0x0): write-back, CPU-CACHED. E o tipo que o proprio
+# compat layer do SDK usa para heap de CPU ("WB_ONION and CPU_RW ... the GPU
+# has no business in it"). O valor 3 anterior (WC_GARLIC) deixa toda leitura
+# de CPU UNCACHED — era a causa do load de TMEM a 1.4us por word.
+# Valores: 0x0 = WB_ONION (cached), 0x3 = WC_GARLIC (uncached), 0xA = WB_GARLIC.
+PSR_RDRAM_MEMTYPE=0
+# CE-34878-0 no fechamento: o Mesa linkado so sinaliza o handshake do kernel
+# (sceGnmSubmitDone) no present se esta env var existir (gate getenv em
+# wsi_orbis_scanout_present). Sem ela o suspend do "Fechar aplicativo" estoura
+# timeout. O eboot ja arma o default (setenv overwrite=0 no main); a linha
+# abaixo garante o A/B on-device sem rebuild (0 desarma, 1 arma).
+ORBIS_SUBMIT_DONE=1

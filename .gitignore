@@ -1,0 +1,125 @@
+build/
+build-*/
+*.o
+*.obj
+*.exe
+*.pdb
+*.ilk
+*.lib
+*.exp
+*.user
+
+# Generated recompiler output (regen via N64Recomp)
+# NOTE: previously ignored — unignored so Claude can inspect/verify it.
+# generated/
+
+# Ghidra project state (live DBs are machine-specific, large)
+ghidra/**/*.lock
+ghidra/**/*.lock~
+ghidra/**/*.gpr.bak
+ghidra/**/projects/
+# Ghidra volatile DB / temp state — held open while Ghidra is running,
+# changes constantly, and breaks `git checkout` on Windows because the
+# OS won't unlink files Ghidra has open.
+ghidra/**/~*.db/
+ghidra/**/~index.bak
+ghidra/**/~index.dat
+ghidra/**/~journal.bak
+ghidra/**/tmp*.ps
+
+# Ares emulator build artifacts (submoduled at ares-emulator/)
+ares-emulator/
+
+# N64Recomp engine checkout (cloned by setup.bat/sh, not committed)
+# NOTE: previously ignored — unignored so Claude can inspect/verify it.
+# n64recomp/
+
+# Editor / OS
+.vs/
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store
+Thumbs.db
+
+# Logs and temp
+*.log
+_tmp_*
+_baseline_*
+_experimental_*
+_*.png
+_*.pid
+
+# Ad-hoc debug/probe scaffolding under tools/ (the `_`-prefixed scratch
+# scripts from investigations). Permanent, named tools are tracked; these
+# one-offs are not. See tools/README.md.
+tools/_*
+
+# Release packaging scratch / output (the staged zip is uploaded to the
+# GitHub Release, not tracked in git).
+dist/
+_build_console.*
+_release_notes_*
+_package_release.ps1
+
+# ROM data (don't redistribute)
+*.z64
+*.n64
+*.v64
+*.gb
+*.gbc
+
+# Save / dump
+*.sav
+*.srm
+*.state
+saves.txt
+saves/
+launcher.cfg
+tools/_derive.stderr
+tools/_splice.py
+
+# Local-only artifacts (Ghidra project DB, debug drivers, caches, backups)
+ghidra/*.rep/
+tools/_drive_*.py
+__pycache__/
+*.bak
+*.bak-*
+# Build artifacts produced by tools/_decompress_*.py — regenerable from
+# baserom.z64 + the script. The script is the source of truth.
+tools/*_decompressed.bin
+# NOTE: previously ignored — unignored so Claude can inspect/verify it.
+# lib/
+
+# Internal docs kept locally only — see the `internal` branch for
+# the full snapshot of these files at the point they were untracked.
+CLAUDE.md
+TO_ADAPT_FROM_BATTLESHIP.md
+
+# Issue #17 raw GB-Tower ring dumps — large (100MB+) UTF-16 debug captures,
+# regenerable from a live run via the debug server (gbtower_trace / tpak_ring).
+# Analysis lives in memory + the session handoff; the raw dumps are not source.
+_issue_logs/issue17_*.json
+# PS4 local builds and generated packages
+/ps4_test/build/
+/ps4_test/build-*/
+/output/
+*.pkg
+*.self
+*.oelf
+
+# Build scripts sanitizados (com placeholders <PS4_IP>, <OPENORBIS_TOOLCHAIN_PATH>, etc.)
+# Seguros para o repositório público — substitua os placeholders antes de usar.
+# _build_pkg.ps1
+# _send_pkg_to_ps4.ps1
+# _listen_klog.ps1
+# _fetch_console_log.ps1
+# _race_coredump.ps1
+
+# QA reports — contain personal email, name, and local file paths
+qa-reports/
+
+# PS4 smoke/audit reports — contain local toolchain paths
+docs/PS4_*_REPORT.md
+docs/PS4_*_REPORT_*.md
