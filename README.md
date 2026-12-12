@@ -217,6 +217,10 @@ _build_pkg_windows.ps1        # Windows-native packaging (same output)
 docs/                         # Investigation logs and audits (FPS, graphics, input...)
 ```
 
+## Contact
+
+Dev Discord: `jinxtruecode_91893`
+
 ## License
 
 GPL-3.0 (see [`COPYING`](COPYING)); components keep their own licenses — N64ModernRuntime (GPL-3.0), N64Recomp and rt64 (MIT).
