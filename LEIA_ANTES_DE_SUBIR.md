@@ -2,10 +2,10 @@
 
 Esta pasta e uma copia limpa, SEM historico git antigo. Antes do push:
 
-1. Recrie os 3 forks na conta paralela (N64ModernRuntime, rt64, N64Recomp)
-   a partir dos seus forks atuais, nos mesmos commits. O fork do rt64 deve
-   incluir o patch local de selecao do DXC por host (CMAKE_HOST_WIN32/APPLE)
-   que esta na arvore de trabalho atual em lib/rt64/CMakeLists.txt.
+1. Os 3 forks da conta paralela ja existem como snapshots de commit unico
+   (branch main) da arvore de trabalho usada por este projeto, com autor
+   da conta nova. Para atualizar um fork, gere um novo snapshot a partir
+   da arvore local do submodule correspondente e force-push para main.
 2. As URLs dos forks em .gitmodules, README.md e docs/PS4_FINAL_STATUS.md
    ja apontam para jinxtruecode; confira se os 3 forks existem na conta
    paralela (mesmos commits) antes do push.
