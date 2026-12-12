@@ -219,4 +219,4 @@ docs/                         # Investigation logs and audits (FPS, graphics, in
 
 ## License
 
-GPL-3.0 (see [`COPYING`](COPYING)); components keep their own licenses — N64ModernRuntime (GPL-3.0), N64Recomp and rt64 (MIT). Original game assets are not included/redistributed; Pokémon Stadium © Nintendo / Creatures Inc. / GAME FREAK inc.
+GPL-3.0 (see [`COPYING`](COPYING)); components keep their own licenses — N64ModernRuntime (GPL-3.0), N64Recomp and rt64 (MIT).
