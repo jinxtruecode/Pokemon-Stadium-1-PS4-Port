@@ -182,7 +182,7 @@ ls -lh output/PokeStadium_FPSFix.pkg
 sha256sum output/PokeStadium_FPSFix.pkg   # compare with the hash printed in step 5
 ```
 
-Done: the PKG is generated locally in `output/`. (This guide ends here — sending/installing on a console is intentionally out of scope.)
+Done: the PKG is generated locally in `output/`. 
 
 ---
 
