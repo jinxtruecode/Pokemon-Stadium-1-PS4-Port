@@ -177,8 +177,11 @@ void derive_graphics_from_runtime() {
     g_sel[static_cast<int>(GraphicsOption::Filtering)] =
         std::max(0, table_index_for_value(GraphicsOption::Filtering, filter));
 
+    // Default to widescreen Expand (16:9 Hor+ via RT64) unless the runtime
+    // was explicitly configured Manual; a persisted OSD choice (applied in
+    // boot() right after this) still wins.
     const int aspect =
-        cfg.ar_option == ultramodern::renderer::AspectRatio::Expand ? 1 : 0;
+        cfg.ar_option == ultramodern::renderer::AspectRatio::Manual ? 0 : 1;
     g_sel[static_cast<int>(GraphicsOption::Aspect)] =
         std::max(0, table_index_for_value(GraphicsOption::Aspect, aspect));
 }
@@ -540,9 +543,12 @@ void boot() {
             any_graphics = true;
         }
     }
-    if (any_graphics) {
-        apply_graphics_all();
-    }
+    // Always apply: derive_graphics_from_runtime() mirrors current runtime
+    // defaults (supersampling/msaa/filter) and now defaults aspect to Expand
+    // (16:9), so applying is what makes the widescreen default take effect on
+    // first boot. Persisted values above still win when present.
+    (void)any_graphics;
+    apply_graphics_all();
 
     load_input_bindings(config);
 
